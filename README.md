@@ -1,66 +1,122 @@
-<p align="center"><img src="docs/screens/overview.png" width="100%" alt="The overview for a sample company. A red bar says a hospital admission has to be reported to OSHA by 7:40 PM. Below it are the late items, the days since the last recordable case, the share of training in date and a chart of events by month."></p>
+<p align="center">
+  <a href="docs/tour.md"><img width="100%" src="docs/banner.png" alt="Compliance &amp; Safety. Who owns the next inspection? Desktop and phone views with fictional records."></a>
+</p>
 
 <p align="center">
-  <b><a href="#try-it-in-two-minutes">Try the sample</a></b> &nbsp;·&nbsp;
-  <b><a href="docs/install.md">Install</a></b> &nbsp;·&nbsp;
-  <b><a href="docs/rules.md">What it works out</a></b> &nbsp;·&nbsp;
-  <b><a href="docs/security.md">Security and privacy</a></b> &nbsp;·&nbsp;
-  <b><a href="docs/development.md">Development</a></b>
+  <strong><a href="https://github.com/bartytime4life/Business-Central-storage-Backup/releases/latest/download/BusinessSuiteDemoKit.zip">⬇ Download the customer demo kit (ZIP)</a></strong><br>
+  11 interactive demos, screenshots and printable briefs · Extract the ZIP and open <strong>Start here.html</strong> · No installation required
+</p>
+
+<p align="center">
+  <a href="https://github.com/bartytime4life/compliance-safety/actions/workflows/check.yml"><img src="https://github.com/bartytime4life/compliance-safety/actions/workflows/check.yml/badge.svg?branch=main" alt="Compliance &amp; Safety checks on main"></a>
+  <a href="docs/demo.html"><img src="https://img.shields.io/badge/interactive_demo-offline-07685c" alt="Offline interactive demo"></a>
+  <a href="docs/brief.pdf"><img src="https://img.shields.io/badge/customer_brief-PDF-225675" alt="Printable customer brief"></a>
+  <a href="#try-it"><img src="https://img.shields.io/badge/Node.js-24%2B-24654b" alt="Node.js 24 or newer for the full app"></a>
+</p>
+
+<p align="center">
+  <b><a href="docs/tour.md">Take the tour</a></b> ·
+  <b><a href="docs/demo.html">Interactive example</a></b> ·
+  <b><a href="docs/brief.pdf">One-page PDF</a></b> ·
+  <b><a href="#try-it">Run the sample app</a></b> ·
+  <b><a href="docs/compact.png">Phone view</a></b>
 </p>
 
 # Compliance & Safety
 
-Somebody gets hurt on a Monday evening. Who has to be told, and by when? Was the guard checked last month? Is the forklift training still good? The answers sit in a binder, a spreadsheet and somebody's memory.
+**When is the next review due?** Follow an overdue inspection through a progress note, closure and its next due date.
 
-Compliance & Safety keeps them in one place for one site, and starts every day with the list of what is late, due or missing.
+[Try the offline example](docs/demo.html). Choose **Download raw file** on GitHub and open the saved HTML in your browser. It uses fictional records and needs no account or installation.
 
-It runs on one Windows or Linux computer that you control and opens in a browser. It is made to sit beside [Operations](https://github.com/bartytime4life/Operations), [Workflow](https://github.com/bartytime4life/Workflow) and the other apps of the Business Suite, and works without them.
+A local register for incidents, near misses, hazards, inspections, corrective actions and ongoing obligations. See who owns each follow-up, what is overdue and what evidence closed the record.
 
-## What you get
-
-| Part | What it does |
+| Page | What it answers |
 | --- | --- |
-| **Incidents** | Anyone on the team reports injuries, near misses, damage and spills. A safety lead reviews them. |
-| **A clock for OSHA reports** | A death, hospital admission, amputation or eye loss goes to the top of the page with the time OSHA has to hear about it. |
-| **Injury log** | Reviewed cases fill the columns of the OSHA 300 log and the totals for Form 300A, with the usual rates. |
-| **Corrective actions** | Every fix has an owner and a date. Someone else checks the work before it closes. |
-| **Inspections** | Checklists that repeat. Each “no” becomes an action by itself. |
-| **Training** | Who needs which course, who is in date and who is not. |
-| **Chemicals** | Every hazardous product, where it is kept and where its safety data sheet is. |
-| **Deadlines** | Permits, filings and yearly services, with the proof of the last one. |
+| Register | What is open, who has it and when is it due? |
+| Injury log | Was anyone hurt, does it go on the OSHA 300 log, and does OSHA have to be told? |
+| Training | Who is missing training, and whose training runs out soon? |
+| Chemicals | What hazardous products are here, and where is each safety data sheet? |
+| Activity log | What changed, and when? |
 
-<table><tr>
-<td width="50%"><img src="docs/screens/incident.png" alt="An injury open beside the overview, with the OSHA deadline, the corrective action and the review form"></td>
-<td width="50%"><img src="docs/screens/training.png" alt="A table of people and courses that shows what is in date, ending soon or missing"></td>
-</tr></table>
+![Fictional sample register](docs/register.png)
 
-## Try it in two minutes
+## Try it
 
-You need no account, and nothing is saved.
+Use Node.js 24 or later. Windows launchers can provision Node if needed. No npm packages are required.
 
-1. [Download the app](https://github.com/bartytime4life/compliance-safety/archive/refs/heads/main.zip).
-2. **On Windows,** right-click the ZIP, choose **Properties**, tick **Unblock** and select **OK**. Extract it and double-click **Demo.cmd**. If the PC has no suitable Node.js, this downloads a private copy first.
-   **On Linux,** extract it and run `node server.mjs --demo` with Node.js 24 or newer.
-3. Open [the sample](http://127.0.0.1:4381/) if it does not open by itself.
+| Mode | Windows | Terminal | Browser |
+| --- | --- | --- | --- |
+| Fictional demo | Demo.cmd | node server.mjs --demo | http://127.0.0.1:4411 |
+| Persistent register | Launch.cmd | node server.mjs | http://127.0.0.1:4410 |
 
-Then try these:
+The Windows launchers open the browser. Stop with Ctrl+C. Demo changes disappear on exit. Demo never contacts Workflow. [Phone-width preview](docs/mobile.png)
 
-- **Beat the clock.** Open the red bar, choose **I told OSHA**, and see it settle.
-- **Finish the review.** Answer the questions below it, then find the case in **Injury log**.
-- **Find a problem.** In **Inspections**, start the forklift check and answer one line with **No**. The action is waiting under **Actions**.
-- **Check what others see.** Change **See it as** to casey. The injury is still there, but its details are not.
+1. Select **Overdue** and open the press guard inspection. Expand **Change owner or due date** to explain a reassignment. Add a progress note.
+2. Close the inspection with a note identifying the evidence. Follow the related record to see the next inspection due 30 days after closure. Repeating inspections and obligations use fixed intervals of 7, 30, 90 or 365 days.
+3. Choose **New record** to assign a follow-up. The record date identifies the event or the day an obligation was entered. Due dates can be in the past for backlogs. The computer's local calendar determines overdue status. Refresh after midnight.
+4. Select **Reset** for all records, including closed ones. Search by ID, title, location, owner, reference or details. **Export CSV** downloads the current selection. Export from **Activity log** to include notes, changes and closure evidence.
 
-## Use it for real
+5. Open **Injury log**. Choose the incident that nobody has checked and answer **Was anyone hurt?** Then open the hand injury to see the OSHA deadline and its linked action.
 
-Double-click **Launch.cmd**, or run `node server.mjs`, and open [the app](http://127.0.0.1:4380/) on that computer. The first account is a safety lead. The [install guide](docs/install.md) covers phones on your network, backups and settings.
+![Fictional injury log](docs/injuries.png)
 
-## Good to know before you choose it
+## Injuries, actions, training and chemicals
 
-- It helps you keep records. It is not legal advice, and it never contacts OSHA or files anything for you.
-- The rules follow the federal standard, 29 CFR 1904. States with their own plan may ask for more.
-- It sends no email or text messages. People have to open it.
-- It stores where a document is, not the document itself.
-- It covers one site. A business with several establishments keeps a separate log for each, so it needs one copy per site.
-- It is not in the Business Suite installer yet, so the suite does not install, update or back it up. It makes its own [daily backup](docs/install.md#backups) on the same computer.
+**Injury check.** Every incident asks whether someone was hurt or made ill. The answers decide whether the case goes on the injury log under the federal rule, 29 CFR 1904. It goes on when it is work-related, a new case, and more serious than first aid. Check each incident within 7 days of hearing about it. Closed incidents can still be updated, because days away keep counting. Incidents recorded before this version show as not checked yet.
 
-Built by [Barta AI Solutions](https://bartaaisolutions.com). Smoky Hill Cycles and everyone in it are made up.
+**Telling OSHA.** Add a death, hospital stay, amputation or eye loss to see the deadline: 8 hours for a death and 24 hours for the others, counted from when you learned of it. An incident cannot close until the report is recorded or you note why none is needed. The app does not contact OSHA.
+
+**Log and totals.** The injury log shows one year with the totals needed for Form 300A, capped at 180 days a case. Enter the hours worked to see rates per 100 workers. Export or print it. It is a working list, not the official form. States with their own programs can have different rules, so check yours.
+
+**Corrective actions.** Choose **Add action** on any open record. The first record cannot close until its actions are closed.
+
+**Training.** Add people, then courses with the departments that need them and how many months they last. The table shows who is current, expiring within 30 days, expired or missing. This is a small safety list. The Continuing Education & Training app keeps its own records, and the two do not share data.
+
+**Chemicals.** List each product, its label warning and where its safety data sheet is kept.
+
+## Local operation and recovery
+
+Use one server process and one trusted user on a private computer. There is no sign-in. Other users and programs on the same machine could access the register. Keep it on loopback. The injury log holds employee names and injuries, so limit who can use the computer, and keep medical details that the log does not need out of it. Protect exports and printed logs separately. This is a tracking tool with a local activity history. Its injury log applies the general federal rules to your answers. It does not replace advice on your case, submit regulatory filings or provide tamper-proof audit storage.
+
+The default file is **Business Suite Data/Safety/safety.sqlite** under the user's home folder. Set SAFETY_HOME to a dedicated local directory outside source control and sync folders. SAFETY_PORT overrides the default port. A version check rejects stale writes from another tab. Copy any unsaved note before reloading. The full register and activity history load together, so use this edition for a small site.
+
+Stop the server before copying the entire data folder to protected backup storage. Test recovery by setting SAFETY_HOME to a separate restored copy, disabling Workflow settings and starting on an unused port. Verify record counts, a closed record and its notes before switching folders. CSV downloads omit internal state. Keep the SQLite backup.
+
+## Business Suite
+
+Use **Related reference** for a Maintenance equipment tag or work order, Training course, Sales order, Production schedule, Purchasing order, Shipping receipt, Ledger document or Operations finding. These are manual references. This app owns its register and leaves the shared site feeds and neighboring databases untouched.
+
+### Business Suite installation and backup
+
+Run the [Windows suite installer](https://github.com/bartytime4life/Business-Central-storage-Backup/releases/latest/download/BusinessSuiteSetup.exe) once to add the Start menu shortcut and enroll in updates. If Central is already installed, let it update first. For a standalone copy run **Install.cmd**. An older Central installation without Safety support needs updating before registration.
+
+On Windows a normal start requests a Central Storage Backup in addition to scheduled backups. Demo mode skips registration and backup. Set CENTRAL_BACKUP_ON_START=0 to disable startup requests, including during recovery tests. Scheduled tasks run independently. Central archives include the injury log and any sensitive notes, and copy them to configured sync destinations. Check those destinations before entering real data.
+
+Use an absolute SAFETY_HOME for a custom location. On startup Central registers the location in **Central Storage Backups/safety.json** under your profile so scheduled tasks can find it. Check Central's **python live.py check** output for **safety/safety.sqlite** and verify a new archive. Recover into a new directory, then point SAFETY_HOME at a private copy of **data/safety** with startup backups disabled. Check the activity log before returning to service. Unsaved edits are stored separately from the posted register.
+
+### Optional Workflow handoff
+
+Configure a dedicated Workflow account with permission to create manual tasks. Set these values in the persistent server's environment before starting. Keep credentials outside the repository.
+
+| Variable | Value |
+| --- | --- |
+| WF_URL | Exact origin without trailing slash, such as http://127.0.0.1:4370 or a trusted private HTTPS origin |
+| WF_SITE | Expected site identifier from site.json |
+| WF_LOGIN | Workflow account login |
+| WF_PASSWORD | Workflow account password |
+
+Open an active record and choose **Send review to Workflow**. Confirm the destination. The server checks the site and creates a site admin review task with a generic title, CS reference, due date and urgency. High priority sets urgent. Names, locations, notes and descriptions stay local. Check the task number in the activity log. Later changes and closure are independent in each app.
+
+If delivery is uncertain, check Workflow for the CS reference before editing or retrying. Retry with the same account and unchanged record. Workflow uses the stored request ID to recognize a duplicate.
+
+## Development
+
+Run **node --test** for storage, upgrade, injury rule, training, recurrence, HTTP and simulated Workflow tests. Run **node scripts/layouts.mjs** to walk every page in a browser at three widths. It needs Playwright. Add **--screens** to renew the pictures. People, courses, chemicals and hours are stored in the library table beside the register, so an older version can open the same file without losing them. Run **node --check public/app.js** to check browser syntax. CI runs on Windows and Linux. The launcher, local HTTP serving pattern and date helpers follow Continuing Education & Training. The optional handoff follows Maintenance and Workflow's manual task contract.
+
+## Updates and draft recovery
+
+Save your work and relaunch once when upgrading from a version without restart support. After that, enrolled Business Suite installations restart automatically after updates when requests finish and open tabs are ready. Bring suspended tabs to the foreground if an update waits. Restart standalone servers manually.
+
+New records, notes, revisions, people, courses and chemicals can be recovered in the same Safety register. Injury details are never kept as drafts, so finish those in one go. Safety uses a shared local register without individual logins. Anyone using that register can see its drafts.
+
+Open **Central Storage Backup > Draft recovery** to mirror local drafts to a private Google Drive for desktop folder. Anyone with folder access can read these files. Offline edits retry when the folder returns. Use **Drafts** to resume or discard an edit. When saved data has changed, copy the draft text into a fresh form after reviewing the current record. Recovery never submits a form. Demo edits are excluded.

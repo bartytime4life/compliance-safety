@@ -1,141 +1,129 @@
-// Browser check of the sample at phone, tablet and desktop widths. It fails on
-// script errors, blocked content and anything wider than the screen.
-// Needs Playwright: npm install --no-save playwright
-// Add --screens to renew the pictures in docs/screens as well.
-import assert from 'node:assert/strict';
-import { once } from 'node:events';
-import { mkdirSync } from 'node:fs';
-import { createRequire } from 'node:module';
-import { fileURLToPath } from 'node:url';
-import { buildServer } from '../server.mjs';
+// Walks the sample app in a real browser at three widths. Needs Playwright.
+// node scripts/layouts.mjs            checks only
+// node scripts/layouts.mjs --screens  also renews the pictures in docs
+import assert from 'node:assert/strict'
+import {createRequire} from 'node:module'
+import {execSync} from 'node:child_process'
+import {fileURLToPath} from 'node:url'
+import {openStore} from '../store.mjs'
+import {serve} from '../server.mjs'
+import {seed} from '../demo.mjs'
 
-const { chromium } = createRequire(import.meta.url)('playwright');
-const folder = name => { const path = fileURLToPath(new URL(name, import.meta.url)); mkdirSync(path, { recursive:true }); return path; };
-const out = folder('../dist/layouts/');
-const browser = await chromium.launch(process.env.CI ? { channel:'chrome' } : {});
-
-async function open(width, height, options = {}) {
-  const server = buildServer({ demo:true });
-  await once(server.listen(0, '127.0.0.1'), 'listening');
-  const page = await browser.newPage({ viewport:{ width, height }, ...options }), errors = [];
-  page.on('pageerror', e => errors.push(String(e)));
-  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
-  page.on('dialog', d => d.accept());
-  page.setDefaultTimeout(7000);
-  await page.goto(`http://127.0.0.1:${server.address().port}/`);
-  await page.waitForSelector('.kpis');
-  return { page, errors, close:async () => { await page.close(); server.close(); server.closeAllConnections(); } };
-}
-const view = (page, name) => page.locator(`.nav[data-page=${name}]`).click();
-const shut = page => page.locator('dialog [data-act=close]').click();
-
-async function exercise(width, height) {
-  const { page, errors, close } = await open(width, height);
-  const saved = () => page.locator('#notice', { hasText:'Saved' }).waitFor();
-  const send = async label => { await page.evaluate(() => { document.querySelector('#notice').hidden = true; }); await page.locator('dialog').getByRole('button', { name:label, exact:true }).click(); await saved(); };
-  async function capture(name) {
-    await page.screenshot({ path:`${out}${name}-${width}.png` });
-    const wide = await page.evaluate(() => ['html','main','dialog[open]','.panel'].flatMap(s => [...document.querySelectorAll(s)]
-      .filter(el => el.scrollWidth > el.clientWidth + 1).map(el => [s, el.scrollWidth, el.clientWidth])));
-    assert.deepEqual(wide, [], `${name} is wider than the ${width} pixel screen`);
+let playwright
+const require=createRequire(import.meta.url)
+try {playwright=require('playwright')}
+catch {playwright=require(execSync('npm root -g').toString().trim()+'/playwright')}
+const screens=process.argv.includes('--screens')
+const docs=name=>fileURLToPath(new URL('../docs/'+name,import.meta.url))
+const browser=await playwright.chromium.launch()
+try {
+  for(const width of [390,820,1420]) {
+    const store=openStore(':memory:')
+    await seed(store)
+    const server=serve(store,true)
+    await new Promise(ok=>server.listen(0,'127.0.0.1',ok))
+    const page=await browser.newPage({viewport:{width,height:width===390?850:920}})
+    page.setDefaultTimeout(5000)
+    const problems=[]
+    page.on('pageerror',e=>problems.push(e.message))
+    page.on('console',m=>m.type()==='error'&&problems.push(m.text()))
+    await page.goto('http://127.0.0.1:'+server.address().port)
+    const fits=async where=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth &&
+      [...document.querySelectorAll('dialog[open]')].every(d=>d.scrollWidth<=d.clientWidth)),width+' px overflows on '+where)
+    const go=name=>page.click(`nav [data-page=${name}]`)
+    const submit=action=>page.click(`dialog button[value=${action}]`)
+    const shot=async name=>{
+      if(process.env.SHOTS) await page.screenshot({path:process.env.SHOTS+'/'+width+'-'+name+'.png'})
+    }
+    await page.locator('button.row').first().waitFor()
+    if(screens&&width===390) await page.screenshot({path:docs('mobile.png')})
+    if(screens&&width===1420) {
+      await page.screenshot({path:docs('workspace.png')})
+      await page.setViewportSize({width:1280,height:850})
+      await page.screenshot({path:docs('register.png')})
+      await page.setViewportSize({width,height:920})
+    }
+    for(const name of ['register','injuries','training','chemicals','log']) {
+      await go(name)
+      await fits(name)
+      await shot(name)
+      if(screens&&width===1420&&['injuries','training'].includes(name)) await page.screenshot({path:docs(name+'.png')})
+    }
+    // Report an incident, add a person, record the injury and settle the OSHA report.
+    await go('training')
+    await page.click('[data-form=person]')
+    await page.fill('dialog [name=name]','Casey Walk')
+    await page.fill('dialog [name=job]','Packer')
+    await page.fill('dialog [name=department]','Warehouse')
+    await fits('person form')
+    await submit('person')
+    await page.getByText('Casey Walk').waitFor()
+    await page.locator('dialog').waitFor({state:'hidden'})
+    await go('injuries')
+    await page.click('#add')
+    assert.equal(await page.inputValue('#new [name=kind]'),'Incident')
+    for(const [name,value] of Object.entries({title:'Fell from a step',area:'Dock',owner:'Sam Rivera',due:'2030-01-01',description:'Loose tread'}))
+      await page.fill('#new [name='+name+']',value)
+    await page.click('#new .primary')
+    await page.click('dialog [data-form=case]')
+    assert.ok(await page.locator('dialog [name=outcome]').isHidden())
+    await page.selectOption('dialog [name=hurt]','yes')
+    assert.ok(await page.locator('dialog [name=category]').isHidden())
+    await page.selectOption('dialog [name=person]',{label:'Casey Walk'})
+    await page.selectOption('dialog [name=work_related]','yes')
+    await page.selectOption('dialog [name=new_case]','yes')
+    await page.selectOption('dialog [name=outcome]','medical')
+    await page.fill('dialog [name=log_text]','Sprained wrist from fall')
+    await fits('injury form')
+    await shot('case')
+    await submit('case')
+    await page.getByText('On the log').waitFor()
+    await page.click('dialog [data-form=severe]')
+    await page.selectOption('dialog [name=severe]','hospital')
+    const now=await page.evaluate(()=>new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,16))
+    await page.fill('dialog [name=happened]',now)
+    await page.fill('dialog [name=learned]',now)
+    await submit('severe')
+    await page.getByText('Report to OSHA by').waitFor()
+    await fits('incident record')
+    await shot('incident')
+    await page.click('dialog [data-form=told]')
+    await page.fill('dialog [name=reported]',now)
+    await page.fill('dialog [name=reference]','Area office')
+    await submit('told')
+    await page.getByText('Area office').first().waitFor()
+    await page.click('dialog [data-source]')
+    assert.equal(await page.inputValue('#new [name=kind]'),'Action')
+    await page.click('#dismiss')
+    await go('injuries')
+    await page.locator('#page').getByText('Sprained wrist from fall').waitFor()
+    const [file]=await Promise.all([page.waitForEvent('download'),page.click('#logCsv')])
+    assert.match(file.suggestedFilename(),/^injury-log-\d{4}\.csv$/)
+    // Training, then a chemical, with one refused save on the way.
+    await go('training')
+    await page.click('[data-form=certificate]')
+    await page.fill('dialog [name=trainer]','Maya Chen')
+    await submit('certificate')
+    await page.getByText('Choose who was trained.').waitFor()
+    await page.getByLabel('Casey Walk').check()
+    await submit('certificate')
+    await page.locator('dialog').waitFor({state:'hidden'})
+    await go('chemicals')
+    await page.click('#page .link >> text=Citrus degreaser')
+    await page.fill('dialog [name=sheet]','Binder 1, tab 3')
+    await submit('chemical')
+    await page.locator('dialog').waitFor({state:'hidden'})
+    assert.equal(await page.locator('#notices button').count(),0)
+    await go('log')
+    await page.locator('#events button',{hasText:'CHEM-0003'}).first().click()
+    assert.equal(await page.textContent('h1'),'Chemicals')
+    // The browser reports the one refused save. Nothing else may go wrong.
+    assert.deepEqual(problems.filter(p=>!p.includes('400')),[])
+    assert.equal(problems.length,1)
+    await page.close()
+    server.closeAllConnections()
+    server.close()
+    store.close()
+    console.log(width+' px: every page and form works')
   }
-  try {
-    for (const name of ['overview','incidents','actions','inspections','training','chemicals','deadlines','log']) { await view(page, name); await capture(name); }
-    // The month chart explains itself.
-    await view(page, 'overview');
-    await page.locator('[data-tip="5"]').hover();
-    assert.match(await page.locator('#tip').innerText(), /June 2026[^]*On the injury log\s*1/);
-    // Tell OSHA about the hospital admission, review the case and find it on the log.
-    await page.locator('.urgent').getByRole('button', { name:'Open' }).click();
-    await page.locator('#history li').first().waitFor();
-    await capture('incident');
-    await page.getByText('I told OSHA').click();
-    await page.getByLabel('Who, or a reference').fill('Wichita area office');
-    await send('Save');
-    await page.locator('.severe.settled').waitFor();
-    await page.getByLabel('Work-related?').selectOption('true');
-    await page.getByLabel(/New case/).selectOption('true');
-    await page.getByLabel(/Most serious outcome/).selectOption('away');
-    await page.getByLabel(/Description for the log/).fill('Crushed fingers, left hand, in tube bender');
-    await page.getByRole('button', { name:'Finish review' }).click();
-    await page.getByText('Enter the days away so far.').waitFor();
-    await page.locator('[name=days_away]').fill('1');
-    await send('Finish review');
-    await shut(page);
-    assert.equal(await page.locator('.urgent').count(), 0);
-    await view(page, 'log');
-    assert.equal(await page.locator('.log tbody tr').count(), 4);
-    // Walk an inspection with one problem.
-    await view(page, 'inspections');
-    await page.locator('[data-inspect]').first().click();
-    const lines = page.locator('.answer');
-    for (let n = 0; n < await lines.count(); n++) await lines.nth(n).locator(`input[value=${n ? 'pass' : 'fail'}]`).check();
-    await page.getByLabel('What is wrong?').first().fill('Horn is silent on truck 1.');
-    await send('File inspection');
-    await page.locator('dialog', { hasText:'Failed check: Horn and lights work' }).waitFor();
-    await capture('inspection');
-    await shut(page);
-    // Add one of everything a lead adds.
-    await view(page, 'training');
-    await page.getByRole('button', { name:'Add person' }).click();
-    await page.getByLabel('Name', { exact:true }).fill('Zoe Park');
-    await page.getByLabel('Job title').fill('Assembler');
-    await page.getByLabel('Department').fill('Assembly');
-    await send('Add person');
-    await shut(page);
-    await page.getByRole('button', { name:'Add course' }).click();
-    await page.locator('dialog [name=name]').fill('First aid');
-    await page.getByLabel('Everyone needs it').uncheck();
-    await page.locator('.checks').getByLabel('Office').check();
-    await send('Add course');
-    await shut(page);
-    assert.equal(await page.locator('.matrix tr', { hasText:'Nora Quinn' }).getByText('Missing').count(), 1);
-    await page.getByRole('button', { name:'Record training' }).click();
-    await page.locator('dialog [name=course]').selectOption({ label:'First aid' });
-    await page.getByLabel('Who taught it?').fill('Red Cross');
-    await page.getByLabel('Nora Quinn').check();
-    await send('Save training');
-    assert.equal(await page.locator('.matrix tr', { hasText:'Nora Quinn' }).getByText('Missing').count(), 0);
-    await view(page, 'deadlines');
-    await page.getByRole('button', { name:'Yearly check of lockout procedures' }).click();
-    await page.getByLabel(/Where is the proof/).fill('Binder 3');
-    await send('Mark as done');
-    await page.locator('dialog', { hasText:'Dec 18, 2027' }).waitFor();
-    await shut(page);
-    // A member sees that an injury happened, but not to whom.
-    await page.locator('#as').selectOption('casey');
-    await page.locator('.profile', { hasText:'Member' }).waitFor();
-    assert.equal(await page.locator('.nav[data-page=log]').count(), 0);
-    await view(page, 'incidents');
-    await page.locator('.task', { hasText:'Details are private' }).first().click();
-    await page.getByText('Only the safety leads and the person who reported this can read it.').waitFor();
-    await shut(page);
-    await page.getByRole('button', { name:'Report an event' }).click();
-    await page.getByLabel('What kind of event?').selectOption('near_miss');
-    await page.getByLabel(/What happened/).fill('Ladder slipped');
-    await page.getByLabel('Where?').fill('Dock');
-    await capture('report');
-    await send('Send report');
-    const help = await page.goto(page.url() + 'help');
-    assert.equal(help.status(), 200);
-    await capture('help');
-    // One refused request is part of the walk: the review without its days away.
-    assert.equal(errors.length, 1);
-    assert.match(errors[0], /status of 400/);
-    console.log(width + ' px passed');
-  } finally { await close(); }
-}
-async function screens() {
-  const path = folder('../docs/screens/');
-  const { page, close } = await open(1380, 900, { deviceScaleFactor:2 });
-  const shot = name => page.screenshot({ path:path + name + '.png' });
-  await shot('overview');
-  for (const name of ['training','log']) { await view(page, name); await shot(name); }
-  await view(page, 'overview');
-  await page.locator('.urgent').getByRole('button', { name:'Open' }).click();
-  await page.locator('#history li').first().waitFor();
-  await shot('incident');
-  await close();
-}
-try { await Promise.all([[390, 844], [820, 1100], [1440, 1000]].map(size => exercise(...size)).concat(process.argv.includes('--screens') ? screens() : [])); }
-finally { await browser.close(); }
+} finally {await browser.close()}

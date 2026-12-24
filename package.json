@@ -1,15 +1,5 @@
 {
-  "name": "compliance-safety",
-  "version": "0.1.0",
-  "private": true,
-  "type": "module",
-  "description": "Incidents, corrective actions, inspections, training, chemicals and compliance deadlines for one site",
-  "engines": { "node": ">=24" },
-  "scripts": {
-    "start": "node server.mjs",
-    "demo": "node server.mjs --demo",
-    "test": "node --test",
-    "check": "node --check server.mjs && node --check public/app.js && node --test",
-    "test:layouts": "node scripts/layouts.mjs"
-  }
+  "name":"compliance-safety","version":"0.2.0","private":true,"type":"module",
+  "engines":{"node":">=24"},
+  "scripts":{"start":"node server.mjs","demo":"node server.mjs --demo","test":"node --test"}
 }
