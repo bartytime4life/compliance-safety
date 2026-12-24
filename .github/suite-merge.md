@@ -5,7 +5,7 @@ For whoever brings this app into a combined repository. It was rehearsed in an e
 ## Before the import
 
 1. Merge this repository's open work into `main` and wait for the checks to pass. Merging is also a release: enrolled Windows PCs receive it.
-2. Decide the three questions below.
+2. Settle the two open questions at the end.
 
 ## The import
 
@@ -41,8 +41,8 @@ They are in `Business Suite Data/Safety` in the user folder, or in `SAFETY_HOME`
 
 Installed PCs get this app through Central, which reads this repository's `main` and checks. Before you archive or empty it, change `REPOS` in Central's `suite/updater.py`, `CHECKS` in `suite/publish.py` and `suite/demo_kit.py`, publish that, and see a PC update from the new place.
 
-## Decide first
+## Decisions
 
-1. **Who may see injuries?** There is no sign-in, and names and injuries are in the register. The app answers only `127.0.0.1`, so it refuses a request passed on under another address. Don't remove that to put it behind a shared suite page until the suite has accounts and only chosen people can open this app.
+1. **Who may see injuries? Decided December 24, 2026: only people the owner chooses.** There is no sign-in yet, and names and injuries are in the register. The app answers only `127.0.0.1`, so it refuses a request passed on under another address. Keep that, and keep the app on its own computer, until the suite has accounts and can limit who opens this app.
 2. **Which training record counts?** This app has Training pages, and Continuing Education & Training is a full training register that Maintenance already reads. Nothing keeps the two in step.
 3. **One list of employees?** This app, Training and any payroll or employee portal would each keep names. There is no shared employee number yet.
