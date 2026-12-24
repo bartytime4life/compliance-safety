@@ -24,7 +24,11 @@ There is nothing to install. Set `CENTRAL_BACKUP_ON_START=0` before you start th
 
 People, courses, chemicals and hours are in a second table beside the register, so an older version can open the same file without losing them.
 
-These come from Central Storage Backup, so change them there: `suite-*.cjs`, `restart-client.js`, `disk-drafts.js`, `central-backup.cjs`, `install-backup.cjs`, `Install*.*`, `Ensure-*.ps1` and `CentralStorage.zip`.
+These come from Central Storage Backup, so change them there: `suite-restart.cjs`, `restart-client.js`, `central-backup.cjs`, `install-backup.cjs`, `Install*.*`, `Ensure-*.ps1` and `CentralStorage.zip`.
+
+`suite-drafts.cjs` and `disk-drafts.js` are different. Only [Training](https://github.com/bartytime4life/Continuing-Education-Training) has the same copies. Central's files with those names take other arguments, so don't copy them here.
+
+To move this app into one repository with the others, follow [the merge notes](../.github/suite-merge.md).
 
 ## What the checks cover
 
