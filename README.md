@@ -64,11 +64,11 @@ Stop with Ctrl+C. The sample forgets everything and never contacts Workflow.
 
 | You want | Do this |
 | --- | --- |
-| **The whole suite on Windows** | Run [BusinessSuiteSetup.exe](https://github.com/bartytime4life/Business-Central-storage-Backup/releases/latest/download/BusinessSuiteSetup.exe), then open **Start > Business Suite > Compliance & Safety**. It includes daily backups and automatic updates. |
+| **The whole suite on Windows** | Download the [setup script](https://github.com/bartytime4life/Business-Central-storage-Backup/releases/latest/download/BusinessSuiteSetup.ps1), right-click it and choose **Run with PowerShell**. Then open **Start > Business Suite > Compliance & Safety**. It includes daily backups and automatic updates. |
 | **Only this app on Windows** | Extract the ZIP to a permanent folder and run **Install.cmd**, then **Launch.cmd**. |
 | **Linux or macOS** | Run `node server.mjs` and open [http://127.0.0.1:4410/](http://127.0.0.1:4410/). |
 
-The [installation guide](docs/install.md) has each step, including setting up your site and moving to another computer. The installer isn't signed, so Windows may warn you first.
+The [installation guide](docs/install.md) has each step, including setting up your site and moving to another computer. The setup script isn't signed, so Windows may ask before running it.
 
 ## How it fits together
 
