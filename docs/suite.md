@@ -9,6 +9,7 @@ It works alone. The suite adds daily backups, automatic updates and an optional 
 | Direction | What | When |
 | --- | --- | --- |
 | Compliance & Safety → Workflow | One task: "Review safety record CS-0002", its due date, and urgent if the priority is High | When someone chooses **Send review to Workflow** |
+| Continuing Education & Training → Compliance & Safety | Who passed which course, the date and the renewal date. Only for people and courses that are in both | While the register is open, if you connect it |
 | Central Storage Backup ← Compliance & Safety | A copy of the database and program folder | Each day at 9 AM, and when the app starts. Windows only |
 
 It adds nothing to the suite's shared folder and doesn't open another app's database. **Related reference** is only text, so it isn't checked against the other apps.
@@ -28,6 +29,24 @@ It adds nothing to the suite's shared folder and doesn't open another app's data
 4. Open an active record. **Send review to Workflow** now appears.
 
 The sample never contacts Workflow.
+
+## Connect Training
+
+Without this, a course that both apps follow has to be recorded twice.
+
+1. In [Continuing Education & Training](https://github.com/bartytime4life/Continuing-Education-Training), choose **Account > Add account** with the role **viewer**. Use it only for this app.
+2. Give Compliance & Safety these settings, then restart it.
+
+   | Setting | Value |
+   | --- | --- |
+   | `SAFETY_TRAINING_URL` | `http://127.0.0.1:4400` on the same computer, or Training's exact HTTPS address. No slash at the end |
+   | `SAFETY_TRAINING_LOGIN` and `SAFETY_TRAINING_PASSWORD` | The account from step 1 |
+
+3. Open **Training** here. The line under the table names the courses that match and the people who don't.
+
+People match by full name and courses by title, ignoring capitals. If two active people share a name, neither is matched. The latest training counts, from either app. For a pass from Training, its own renewal date applies. Which departments need a course is still set here.
+
+Nothing is written to Training, and nothing from it is saved here. If it can't be read, the page says so and shows only what was recorded here. **Compliance & Safety has no sign-in**, so anyone at this computer can see those dates. The sample never contacts Training.
 
 ## Send a review
 

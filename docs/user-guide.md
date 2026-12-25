@@ -77,7 +77,7 @@ Choose **Add action** on an open record. The action gets its own owner and due d
 - Choose a training result to remove it, with a reason.
 - **No longer works here** takes a person off the list. Their past records stay.
 
-This is a short list for safety courses. [Continuing Education & Training](https://github.com/bartytime4life/Continuing-Education-Training) has assignments, hours and transcripts. The two don't share records.
+This is a short list for safety courses. [Continuing Education & Training](https://github.com/bartytime4life/Continuing-Education-Training) has assignments, hours and transcripts. [Connect it](suite.md#connect-training), and a pass recorded there counts here, marked **From Training**. Record those courses only there.
 
 ## Chemicals
 

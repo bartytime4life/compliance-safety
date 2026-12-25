@@ -18,6 +18,7 @@ There is nothing to install. Set `CENTRAL_BACKUP_ON_START=0` before you start th
 | `store.mjs` | The database, versions, records and closing |
 | `library.mjs` | Injury answers, people, courses, chemicals and hours |
 | `workflow.mjs` | The task sent to Workflow |
+| `training.mjs` | Passes read from Continuing Education & Training |
 | `demo.mjs` | The sample records |
 | `public/rules.js` | The injury, OSHA and training rules, shared by the server and the pages |
 | `public/` | The pages |
@@ -37,6 +38,7 @@ To move this app into one repository with the others, follow [the merge notes](.
 | Check | Covers |
 | --- | --- |
 | `npm test` | Storage, upgrades from older files, injury rules, training, repeats, conflicting saves, local requests and a pretend Workflow server |
+| The same, with a Training checkout beside this one | A pass in the real Training app filling a gap here |
 | The same, with `TEST_CENTRAL=1` | A real backup and restore with Central's bundled code. Needs Python |
 | `node --check public/app.js` | Browser code syntax |
 | `node .github/wiki/build.mjs` | Every link, heading and picture in the guides |

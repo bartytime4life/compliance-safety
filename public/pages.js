@@ -67,7 +67,17 @@ export function caseSection(row,state) {
 
 // ---- Training
 const trainingLabel={current:'Current',expiring:'Expires',expired:'Expired',missing:'Missing',none:'Not needed'}
-export function training({library,today}) {
+// What came from the Training app, and who it could not be matched with.
+function source({library,training}) {
+  if(!training) return ''
+  if(training.issue) return `<p class="empty">Continuing Education &amp; Training was not read. ${esc(training.issue)} Only training recorded here is shown.</p>`
+  const alone=active(library.people).filter(p=>!training.people.includes(p.id)).map(p=>esc(p.name))
+  const names=active(library.courses).filter(c=>training.courses.includes(c.id)).map(c=>esc(c.name))
+  return `<p class="empty">${names.length?'Passes also come from Continuing Education &amp; Training for: '+names.join(', ')+'. Record those there.'
+    :'Connected to Continuing Education &amp; Training, but no course has the same title in both.'}
+    ${names.length&&alone.length?'<br>Not matched to one learner there: '+alone.join(', ')+'.':''}</p>`
+}
+export function training({library,today,training:link}) {
   const people=active(library.people).sort((a,b)=>a.department.localeCompare(b.department)||a.name.localeCompare(b.name))
   const courses=active(library.courses)
   return `<section><div class="tools"><button class="primary" data-form="certificate">＋ Record training</button>
@@ -76,12 +86,12 @@ export function training({library,today}) {
     <small>${c.months?'Every '+c.months+' months':'Does not expire'}</small></th>`).join('')}</tr></thead><tbody>
     ${people.map(p=>`<tr><td><button class="link" data-form="person" data-record="${p.id}">${esc(p.name)}</button><small>${esc(p.job)} · ${esc(p.department)}</small></td>
     ${courses.map(c=>{
-      const s=trainingStatus(p,c,library.certificates,today), badge=`<em class="${s.state}">${trainingLabel[s.state]}</em>`
-      return `<td>${s.id?`<button class="link" data-form="void" data-record="${s.id}" aria-label="${esc(p.name+', '+c.name+': '+trainingLabel[s.state])}">${badge}</button><small>${s.expires?fmt(s.expires):fmt(s.date)}</small>`:badge}</td>`
+      const s=trainingStatus(p,c,library.certificates,today,link?.passes), badge=`<em class="${s.state}">${trainingLabel[s.state]}</em>`
+      return `<td>${s.id?`<button class="link" data-form="void" data-record="${s.id}" aria-label="${esc(p.name+', '+c.name+': '+trainingLabel[s.state])}">${badge}</button><small>${s.expires?fmt(s.expires):fmt(s.date)}</small>`:s.training?`${badge}<small>${fmt(s.expires??s.date)}<br>From Training</small>`:badge}</td>`
     }).join('')}</tr>`).join('')}</tbody></table></div>`
     :`<p class="empty">Add ${people.length?'a course':courses.length?'a person':'the people who work here and the courses they need'} to see who is current.</p>
       <p class="empty">${[...people.map(p=>[p,'person']),...courses.map(c=>[c,'course'])].map(([i,kind])=>
-        `<button data-form="${kind}" data-record="${i.id}">${esc(i.name)}</button>`).join(' ')}</p>`}</section>`
+        `<button data-form="${kind}" data-record="${i.id}">${esc(i.name)}</button>`).join(' ')}</p>`}${source({library,training:link})}</section>`
 }
 
 // ---- Chemicals

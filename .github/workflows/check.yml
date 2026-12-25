@@ -18,6 +18,9 @@ jobs:
           python-version: '3.14'
       - run: node .github/wiki/build.mjs "${{ runner.temp }}/wiki"
       - run: node --check public/app.js
+      # Beside this checkout, so the test against the real Training app runs.
+      - run: git clone --quiet https://github.com/bartytime4life/Continuing-Education-Training.git ../Continuing-Education-Training
+      - run: git -C ../Continuing-Education-Training checkout --quiet de0cdf0b85c5a51b4c2e77be60b38e354b9c2a30
       - run: npm test
         env:
           TEST_CENTRAL: '1'

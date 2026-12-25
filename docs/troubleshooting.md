@@ -26,6 +26,8 @@
 | **Record date cannot be in the future.** | Use today or earlier. The due date can be later |
 | The record isn't in the list | Choose **Reset**. The numbers at the top also filter the list |
 | The day is wrong | Check this computer's clock and refresh the page |
+| **Continuing Education & Training was not read** | The message says why. Check that Training is open and that [the settings](suite.md#connect-training) are right. The page tries again after 30 seconds, when you reload it |
+| A pass in Training doesn't show here | The person's full name and the course title must be the same in both apps, and only one active person may have that name |
 | A training box says **Missing**, but the course isn't needed | Open the course and list the departments that need it |
 
 ## Workflow

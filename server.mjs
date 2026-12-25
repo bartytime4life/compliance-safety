@@ -6,6 +6,7 @@ import {spawn} from 'node:child_process'
 import {pathToFileURL} from 'node:url'
 import {openStore, Invalid} from './store.mjs'
 import {seed} from './demo.mjs'
+import {match,training} from './training.mjs'
 import watchUpdates from './suite-restart.cjs'
 import drafts from './suite-drafts.cjs'
 import requestStartupBackup from './central-backup.cjs'
@@ -14,7 +15,7 @@ const assets=new Map(['index.html','app.js','domain.js','rules.js','pages.js','s
   file==='index.html'?'/':'/'+file,
   [readFileSync(new URL('./public/'+file,import.meta.url)),file.endsWith('js')?'text/javascript':file.endsWith('css')?'text/css':'text/html']
 ]))
-export function serve(store,demo) {
+export function serve(store,demo,link=null) {
   const server=createServer(async(req,res)=>{
     const host='127.0.0.1:'+req.socket.localPort
     function send(status,data,type='application/json') {
@@ -41,7 +42,8 @@ export function serve(store,demo) {
         }
         await store.write(JSON.parse(raw)??{})
       }
-      send(200,{...store.read(),demo,workspace:demo?undefined:store.workspace})
+      const courses=await link?.read(), state=store.read()
+      send(200,{...state,training:match(state.library,courses),demo,workspace:demo?undefined:store.workspace})
     } catch(e) {
       if(e instanceof Invalid) return send(e.status,{error:e.message})
       if(e instanceof SyntaxError) return send(400,{error:'Invalid request.'})
@@ -70,7 +72,7 @@ if(process.argv[1] && pathToFileURL(process.argv[1]).href===import.meta.url) {
   const store=openStore(demo?':memory:':join(home,'safety.sqlite'),demo?{}:process.env)
   if(demo) await seed(store)
   const port=Number(process.env.SAFETY_PORT || (demo?4411:4410))
-  const server=serve(store,demo)
+  const server=serve(store,demo,demo?null:training(process.env))
   if(!demo) watchUpdates('Compliance & Safety',{busy:()=>server.suiteBusy()})(server)
   server.once('close',()=>store.close())
   server.listen(port,'127.0.0.1',()=>{

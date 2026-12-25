@@ -60,22 +60,26 @@ export function summaryFor(log,hours) {
     rate:rate(log.length),dart:rate(count(r=>'HI'.includes(r.column)))}
 }
 
-// Where one person stands on one course.
-export function trainingStatus(person,course,certificates,today) {
+const stands=(expires,today)=>!expires||expires>shift(today,30)?'current':expires<today?'expired':'expiring'
+// Where one person stands on one course. The latest training counts, whether it was recorded
+// here or passed in Continuing Education & Training, which sets its own renewal date.
+export function trainingStatus(person,course,certificates,today,passes=[]) {
   const held=certificates.filter(c=>!c.void&&c.person===person.id&&c.course===course.id)
     .sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id))[0]
+  const pass=passes.find(p=>p.person===person.id&&p.course===course.id)
   const needed=!course.departments.length ||
     course.departments.some(d=>d.toLowerCase()===person.department.toLowerCase())
+  if(pass && (!held || pass.date>=held.date)) return {state:stands(pass.until,today),needed,expires:pass.until,date:pass.date,training:true}
   if(!held) return {state:needed?'missing':'none',needed}
   const expires=course.months?addMonths(held.date,course.months):null
-  return {state:!expires||expires>shift(today,30)?'current':expires<today?'expired':'expiring',needed,expires,id:held.id,date:held.date}
+  return {state:stands(expires,today),needed,expires,id:held.id,date:held.date}
 }
 
 // Incidents where nobody has recorded yet whether someone was hurt.
 export const unchecked=rows=>rows.filter(r=>r.kind==='Incident'&&!r.case)
 
 // What the injury log, training and chemical pages need from someone.
-export function notices({rows,events,library,today},now=new Date()) {
+export function notices({rows,events,library,today,training},now=new Date()) {
   const list=[], add=(level,page,text,id)=>list.push({level,page,text,id})
   for(const row of rows) for(const event of row.case?.severe??[]) {
     const {state,due}=severeStatus(row.case,event,now)
@@ -92,7 +96,7 @@ export function notices({rows,events,library,today},now=new Date()) {
   if(waiting.length) add(late?'late':'soon','injuries',waiting.length+(waiting.length===1?' incident needs':' incidents need')+
     ' an injury check'+(late?', '+late+' for more than 7 days':''),waiting.length===1?waiting[0].id:null)
   const people=library.people.filter(p=>!p.archived)
-  const states=library.courses.filter(c=>!c.archived).flatMap(c=>people.map(p=>trainingStatus(p,c,library.certificates,today)))
+  const states=library.courses.filter(c=>!c.archived).flatMap(c=>people.map(p=>trainingStatus(p,c,library.certificates,today,training?.passes)))
     .filter(s=>s.needed).map(s=>s.state)
   const gaps=states.filter(s=>['missing','expired'].includes(s)).length, ending=states.filter(s=>s==='expiring').length
   if(gaps) add('late','training',gaps+(gaps===1?' training record is':' training records are')+' missing or expired')
