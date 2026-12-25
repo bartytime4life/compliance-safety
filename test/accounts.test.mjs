@@ -56,7 +56,8 @@ test('nothing is readable or writable before sign-in',async t=>{
   assert.equal((await browser()({action:'setup',login:'eve',password})).status,400)
   assert.equal((await browser()()).setup,false)
   assert.doesNotMatch(JSON.stringify(await call()),/salt|"password"/)
-  assert.deepEqual(store.read(),before)
+  // The day may change while this runs.
+  assert.deepEqual({...store.read(),today:before.today},before)
 })
 test('only people the owner chose see or change injuries',async t=>{
   const {browser}=await start(t,seed)
