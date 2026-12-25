@@ -98,16 +98,15 @@ export function outsideStatus(person,course,today) {
 export const unchecked=rows=>rows.filter(r=>r.kind==='Incident'&&!r.case)
 
 // What the injury log, training and chemical pages need from someone.
-export function notices({rows,events,library,today,sealed,attention,outside},now=new Date()) {
+export function notices({rows,events,library,today,user,outside},now=new Date()) {
   const list=[], add=(level,page,text,id)=>list.push({level,page,text,id})
-  if(attention) add(attention,'injuries','The injury log needs attention from someone who can open it')
   for(const row of rows) for(const event of row.case?.severe??[]) {
     const {state,due}=severeStatus(row.case,event,now)
     if(['late','open'].includes(state)) add('late','injuries',
       (state==='late'?'OSHA report is late: ':'Report to OSHA: ')+severeKinds[event.kind].toLowerCase()+' on '+row.id+', due '+
       new Date(due).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}),row.id)
   }
-  const waiting=sealed?[]:unchecked(rows)
+  const waiting=user?.injuries===false?[]:unchecked(rows)
   // Seven calendar days run from when the record was opened, the first day anyone here knew.
   const late=waiting.filter(r=>{
     const opened=events.findLast(e=>e.id===r.id)?.at

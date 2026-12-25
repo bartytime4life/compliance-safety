@@ -1,5 +1,5 @@
 // Injury details on incidents, plus people, training, chemicals and hours worked.
-import {caseTypes,categories,localTime,notices,outcomes,results,severeKinds,severeStatus,signals,tally} from './public/rules.js'
+import {caseTypes,categories,localTime,outcomes,results,severeKinds,severeStatus,signals,tally} from './public/rules.js'
 
 export class Invalid extends Error {
   constructor(message,status=400) { super(message); this.status=status }
@@ -181,15 +181,13 @@ export function change(p,cx) {
   return true
 }
 
-// What someone who may not open the injury log gets to see.
-const injuryEntries=new Set(['Injury check','Injury details added','Injury details changed','Severe event added',
-  'Reported to OSHA','No OSHA report needed'])
-export const needsAccess=action=>Object.hasOwn(incident,action) || action==='year'
-export function seal(state) {
-  const waiting=notices(state).filter(n=>n.page==='injuries')
-  return {...state,sealed:true,attention:waiting.length?waiting.some(n=>n.level==='late')?'late':'soon':null,
-    rows:state.rows.map(({case:_,...row})=>row),library:{...state.library,years:[]},
-    events:state.events.filter(e=>!injuryEntries.has(e.label) && !e.id.startsWith('YEAR-'))}
+// What someone without injury access gets: no answers, no injury activity, no hours.
+export const injuryActions=['case','severe','told','year']
+const injuryEvents=['Injury check','Injury details added','Injury details changed','Severe event added',
+  'Reported to OSHA','No OSHA report needed','Hours worked saved']
+export function withoutInjuries(state) {
+  return {...state,rows:state.rows.map(({case:_,...row})=>row),library:{...state.library,years:[]},
+    events:state.events.filter(e=>!injuryEvents.includes(e.label))}
 }
 
 // Inspection checklists. One line of text is one item.
@@ -223,10 +221,10 @@ export function changeList(p,row,log) {
   return true
 }
 
-export function checkClosure(row,rows,sealed) {
+export function checkClosure(row,rows,injuries=true) {
   check(!row.items?.some(i=>!i.result),'Answer every checklist item and save the checklist first.')
   const open=rows.filter(r=>r.source===row.id && r.status!=='Closed').map(r=>r.id)
   check(!open.length,'Close '+open.join(', ')+' first.')
   check((row.case?.severe??[]).every(s=>!['open','late'].includes(severeStatus(row.case,s).state)),
-    sealed?'Someone who can open the injury log has to finish its part first.':'Settle the OSHA report first.')
+    injuries?'Settle the OSHA report first.':'Someone with injury access has to finish this incident first.')
 }

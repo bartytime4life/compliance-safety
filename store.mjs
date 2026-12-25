@@ -2,9 +2,9 @@ import { DatabaseSync } from 'node:sqlite'
 import { randomUUID } from 'node:crypto'
 import { localDay, kinds, priorities } from './public/domain.js'
 import { monthly, nextDue } from './public/rules.js'
-import { openAccess } from './access.mjs'
 import { send } from './workflow.mjs'
-import { Invalid, change, changeList, check, checkClosure, checklist, date, emptyLibrary, field, needsAccess, seal } from './library.mjs'
+import { Invalid, change, changeList, check, checkClosure, checklist, date, emptyLibrary, field, injuryActions } from './library.mjs'
+import { openAccounts } from './accounts.mjs'
 
 export {Invalid}
 
@@ -21,6 +21,7 @@ export function openStore(file,env={}) {
   // rewrites only rows and events, cannot drop people, training or chemicals.
   db.exec('CREATE TABLE IF NOT EXISTS library (id INTEGER PRIMARY KEY CHECK(id=1), data TEXT NOT NULL)')
   db.prepare('INSERT OR IGNORE INTO library VALUES(1,?)').run(JSON.stringify(emptyLibrary()))
+  const accounts=openAccounts(db)
   const connected=Boolean(env.WF_URL && env.WF_LOGIN && env.WF_PASSWORD && env.WF_SITE)
   function read() {
     const {version,data,library}=db.prepare(
@@ -29,39 +30,19 @@ export function openStore(file,env={}) {
   }
   const conflict=()=>new Invalid('Register changed. Reload and review before retrying.',409)
   let writing=false
-  const pending=()=>{if(writing) throw new Invalid('Another save is pending. Try again shortly.',409)}
-  function commit(work) {
-    db.exec('BEGIN IMMEDIATE')
-    try { work(); db.exec('COMMIT') }
-    catch(error) { db.exec('ROLLBACK'); throw error }
-  }
-  const access=openAccess(db,(work,label,note,by)=>{
-    pending()
-    commit(()=>{
-      const {rows,events}=read()
-      events.unshift({id:'ACCESS',label,note,at:new Date().toISOString(),...(by && {by})})
-      work()
-      db.prepare('UPDATE register SET data=?, version=version+1').run(JSON.stringify({rows,events}))
-    })
-  })
-  // The register as one visitor may see it. Without a list of people, everyone sees everything.
-  function view(key) {
-    const people=access.list(), user=access.current(key), state=read()
-    if(!people.length) return {...state,access:{on:false}}
-    return user?{...state,access:{on:true,user,people}}:{...seal(state),access:{on:true}}
-  }
-  async function write(p,key) {
-    pending()
-    const locked=access.list().length>0, user=access.current(key)
-    if(locked && !user && needsAccess(p.action)) throw new Invalid('Sign in to the injury log first.',403)
+  // The user is missing only in the sample and its setup.
+  async function write(p,user) {
+    if(writing) throw new Invalid('Another save is pending. Try again shortly.',409)
     writing=true
-    try { await apply(p,locked && !user,user) } finally { writing=false }
+    try { await apply(p,user) } finally { writing=false }
   }
-  async function apply(p,sealed,user) {
+  async function apply(p,user) {
+    if(user && !user.injuries && injuryActions.includes(p.action))
+      throw new Invalid('Ask an owner for injury access.',403)
     const {rows,events,library,version,today}=read()
     if(version!==p.version) throw conflict()
     function log(row,label,note) {
-      events.unshift({id:row.id,label,note,at:new Date().toISOString(),...(user && {by:user})})
+      events.unshift({id:row.id,label,note,at:new Date().toISOString(),...(user && {by:user.login})})
     }
     function create(data,previous=null) {
       const row={...data,previous,id:'CS-'+String(rows.length+1).padStart(4,'0'),
@@ -107,7 +88,7 @@ export function openStore(file,env={}) {
           check(row.status==='Open')
           row.status='In progress'
         } else if(p.action==='close') {
-          checkClosure(row,rows,sealed)
+          checkClosure(row,rows,user?.injuries)
           row.status='Closed'
           row.closed=today
           if(row.repeat) {
@@ -121,12 +102,14 @@ export function openStore(file,env={}) {
         if(p.action!=='revise') log(row,p.action==='note'?'Note added':row.status,note)
       }
     }
-    commit(()=>{
+    db.exec('BEGIN IMMEDIATE')
+    try {
       const result=db.prepare('UPDATE register SET data=?, version=version+1 WHERE version=?')
         .run(JSON.stringify({rows,events}),version)
       if(!result.changes) throw conflict()
       db.prepare('UPDATE library SET data=?').run(JSON.stringify(library))
-    })
+      db.exec('COMMIT')
+    } catch(error) { db.exec('ROLLBACK'); throw error }
   }
-  return {workspace,busy:()=>writing,read,view,write,access,close:()=>db.close()}
+  return {workspace,accounts,busy:()=>writing,read,write,close:()=>db.close()}
 }

@@ -8,6 +8,8 @@
 
 ## Start the day
 
+Sign in with the account an owner made for you. Your username is at the top right, where you can change your password and sign out.
+
 **Register** shows four numbers: active records, overdue, due within 7 days, and closed. Choose one to see only those. The list is sorted by due date.
 
 Notices above them point at injuries nobody has checked, OSHA deadlines, training that is late and chemicals without a data sheet. Choose a notice to go there.
@@ -31,7 +33,7 @@ Give it one owner. **Record date** is the day it happened, or the day you entere
 
 Check before you save: only the owner, the due date and an inspection's checklist can be changed afterwards.
 
-Everyone who uses the app can read the title and details. For an incident, leave out who was hurt and how. The injury check asks for that.
+Everyone who signs in can read the title and details. For an incident, leave out who was hurt and how. The injury check asks for that.
 
 ## Follow it up and close it
 
