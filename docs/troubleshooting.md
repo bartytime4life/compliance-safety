@@ -19,6 +19,10 @@
 | **Register changed. Reload and review before retrying.** | Another tab saved first. Copy your text, reload the page and enter it again |
 | **Another save is pending. Try again shortly.** | A task is still being sent. Wait a few seconds |
 | **Close CS-… first.** | The record has an open corrective action |
+| **Answer every checklist item and save the checklist first.** | The inspection has [items without an answer](user-guide.md#checklists), or answers you didn't save |
+| **Someone who can open the injury log has to finish its part first.** | Something in the locked injury log is still open. Ask someone on its list |
+| **Sign in to the injury log first.** | It locked itself, or the app restarted. Sign in under **Injury log** and enter your answers again |
+| Nobody knows the injury log password | [Clear the list](security.md#lock-the-injury-log) |
 | **Settle the OSHA report first.** | [Record the report, or why none is needed](injuries.md#when-osha-has-to-be-told) |
 | **Select an active record.** | The record is closed. Make a new one that refers to it |
 | **Choose the employee…** | A case on the log needs a name. Add the person under **Training** first |
@@ -34,6 +38,14 @@
 | --- | --- |
 | No **Send review to Workflow** button | Set [all four settings](suite.md#connect-workflow) and restart. The button is also gone once a record was sent or closed |
 | **Task unconfirmed. Check Workflow settings and site before retrying.** | Check that Workflow is running, the login works, and `WF_SITE` matches. Then send the same record again. It won't make a second task |
+
+## Training from the Training app
+
+| What you see | What to do |
+| --- | --- |
+| **Set SAFETY_TRAINING_URL…** | Set [all three settings](suite.md#show-training-from-the-training-app) and restart |
+| **Training refused the sign-in.** | Check the user name and password, and that the account is active in Training |
+| **Training didn't answer as expected.** | Start Training, then open the **Training** page here again after half a minute |
 
 ## Backups
 

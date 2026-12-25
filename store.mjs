@@ -1,8 +1,10 @@
 import { DatabaseSync } from 'node:sqlite'
 import { randomUUID } from 'node:crypto'
-import { localDay, shift, kinds, priorities } from './public/domain.js'
+import { localDay, kinds, priorities } from './public/domain.js'
+import { monthly, nextDue } from './public/rules.js'
+import { openAccess } from './access.mjs'
 import { send } from './workflow.mjs'
-import { Invalid, change, check, checkClosure, date, emptyLibrary, field } from './library.mjs'
+import { Invalid, change, changeList, check, checkClosure, checklist, date, emptyLibrary, field, needsAccess, seal } from './library.mjs'
 
 export {Invalid}
 
@@ -27,16 +29,39 @@ export function openStore(file,env={}) {
   }
   const conflict=()=>new Invalid('Register changed. Reload and review before retrying.',409)
   let writing=false
-  async function write(p) {
-    if(writing) throw new Invalid('Another save is pending. Try again shortly.',409)
-    writing=true
-    try { await apply(p) } finally { writing=false }
+  const pending=()=>{if(writing) throw new Invalid('Another save is pending. Try again shortly.',409)}
+  function commit(work) {
+    db.exec('BEGIN IMMEDIATE')
+    try { work(); db.exec('COMMIT') }
+    catch(error) { db.exec('ROLLBACK'); throw error }
   }
-  async function apply(p) {
+  const access=openAccess(db,(work,label,note,by)=>{
+    pending()
+    commit(()=>{
+      const {rows,events}=read()
+      events.unshift({id:'ACCESS',label,note,at:new Date().toISOString(),...(by && {by})})
+      work()
+      db.prepare('UPDATE register SET data=?, version=version+1').run(JSON.stringify({rows,events}))
+    })
+  })
+  // The register as one visitor may see it. Without a list of people, everyone sees everything.
+  function view(key) {
+    const people=access.list(), user=access.current(key), state=read()
+    if(!people.length) return {...state,access:{on:false}}
+    return user?{...state,access:{on:true,user,people}}:{...seal(state),access:{on:true}}
+  }
+  async function write(p,key) {
+    pending()
+    const locked=access.list().length>0, user=access.current(key)
+    if(locked && !user && needsAccess(p.action)) throw new Invalid('Sign in to the injury log first.',403)
+    writing=true
+    try { await apply(p,locked && !user,user) } finally { writing=false }
+  }
+  async function apply(p,sealed,user) {
     const {rows,events,library,version,today}=read()
     if(version!==p.version) throw conflict()
     function log(row,label,note) {
-      events.unshift({id:row.id,label,note,at:new Date().toISOString()})
+      events.unshift({id:row.id,label,note,at:new Date().toISOString(),...(user && {by:user})})
     }
     function create(data,previous=null) {
       const row={...data,previous,id:'CS-'+String(rows.length+1).padStart(4,'0'),
@@ -49,14 +74,18 @@ export function openStore(file,env={}) {
       // Injury details, people, training and chemicals are handled in library.mjs.
     } else if(p.action==='create') {
       check(kinds.includes(p.kind) && priorities.includes(p.priority))
-      check([0,7,30,90,365].includes(p.repeat) &&
-        (!p.repeat || ['Inspection','Obligation'].includes(p.kind)))
+      const months=p.months||0
+      check([0,7,30,90,365].includes(p.repeat) && (!months || (Object.hasOwn(monthly,months) && !p.repeat)) &&
+        (!(p.repeat || months) || ['Inspection','Obligation'].includes(p.kind)))
+      const items=checklist(p.items), due=date(p.due)
+      check(!items.length || p.kind==='Inspection','Only inspections have a checklist.')
       const occurred=date(p.occurred)
       check(occurred<=today,'Record date cannot be in the future.')
       check(!p.source || rows.some(r=>r.id===p.source),'Select the record this follows from.')
       create({kind:p.kind,title:field(p.title,'title',110),area:field(p.area,'location'),
         description:field(p.description,'details',1200),ref:field(p.ref??'','reference',80,true),
-        owner:field(p.owner,'owner'),due:date(p.due),occurred,priority:p.priority,repeat:p.repeat,
+        owner:field(p.owner,'owner'),due,occurred,priority:p.priority,
+        repeat:months?monthly[months]:p.repeat,...(months && {months,day:+due.slice(8)}),...(items.length && {items}),
         ...(p.source && {source:p.source})})
     } else {
       const row=rows.find(r=>r.id===p.id)
@@ -66,38 +95,38 @@ export function openStore(file,env={}) {
         try { row.task=await send(env,row) }
         catch { throw new Invalid('Task unconfirmed. Check Workflow settings and site before retrying.',502) }
         log(row,'Workflow','Task #'+row.task+' at '+env.WF_SITE)
-      } else {
+      } else if(!changeList(p,row,log)) {
         const note=field(p.note,'note or evidence',1200)
         if(p.action==='revise') {
           const owner=field(p.owner,'owner'), due=date(p.due)
           check(owner!==row.owner || due!==row.due,'Change the owner or due date.')
           log(row,'Reassigned or rescheduled',row.owner+' / '+row.due+' → '+owner+' / '+due+'\n'+note)
+          if(row.months && due!==row.due) row.day=+due.slice(8)
           Object.assign(row,{owner,due})
         } else if(p.action==='start') {
           check(row.status==='Open')
           row.status='In progress'
         } else if(p.action==='close') {
-          checkClosure(row,rows)
+          checkClosure(row,rows,sealed)
           row.status='Closed'
           row.closed=today
           if(row.repeat) {
-            const {kind,title,area,description,ref,owner,priority,repeat}=row
+            const {kind,title,area,description,ref,owner,priority,repeat,months,day,items}=row
             const next=create({kind,title,area,description,ref,owner,priority,repeat,
-              occurred:today,due:date(shift(today,repeat))},row.id)
+              occurred:today,due:date(nextDue(row,today)),
+              ...(months && {months,day}),...(items?.length && {items:items.map(i=>({text:i.text,result:'',note:''}))})},row.id)
             row.next=next.id
           }
         } else check(p.action==='note')
         if(p.action!=='revise') log(row,p.action==='note'?'Note added':row.status,note)
       }
     }
-    db.exec('BEGIN IMMEDIATE')
-    try {
+    commit(()=>{
       const result=db.prepare('UPDATE register SET data=?, version=version+1 WHERE version=?')
         .run(JSON.stringify({rows,events}),version)
       if(!result.changes) throw conflict()
       db.prepare('UPDATE library SET data=?').run(JSON.stringify(library))
-      db.exec('COMMIT')
-    } catch(error) { db.exec('ROLLBACK'); throw error }
+    })
   }
-  return {workspace,busy:()=>writing,read,write,close:()=>db.close()}
+  return {workspace,busy:()=>writing,read,view,write,access,close:()=>db.close()}
 }

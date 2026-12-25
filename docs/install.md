@@ -7,7 +7,7 @@
 | Linux or macOS | [Linux and macOS](#linux-and-macos) |
 | Just looking | [The sample](../README.md#try-it) |
 
-Choose the computer first. The app has **no sign-in**, and works only on the computer it runs on. Use one that only trusted people can open, with its own Windows account if you can.
+Choose the computer first. The app works only on the computer it runs on, and only its injury log can be locked. Use one that only trusted people can open, with its own Windows account if you can.
 
 It needs Node.js 24 or newer. On Windows, setup downloads a private copy if there isn't one.
 
@@ -43,8 +43,9 @@ Open [http://127.0.0.1:4410/](http://127.0.0.1:4410/). There is no automatic bac
 1. **Training > Add person.** Give each employee a name, job title and department. The injury log needs them too.
 2. **Training > Add course.** Say how many months it lasts and which departments need it. Then **Record training** for what people already have.
 3. **Chemicals > Add chemical.** List each hazardous product and where its safety data sheet is.
-4. **Register > New record.** Add the inspections and obligations you already have, with a repeat of 7, 30, 90 or 365 days. Due dates may be in the past, so you can enter a backlog as it is.
-5. **Injury log > Hours worked.** Enter the year's hours and average number of employees to see rates.
+4. **Register > New record.** Add the inspections and obligations you already have, with a repeat if they come back. Due dates may be in the past, so you can enter a backlog as it is.
+5. **Injury log > Lock the injury log.** Choose who can open it. [What it covers](security.md#lock-the-injury-log).
+6. **Injury log > Hours worked.** Enter the year's hours and average number of employees to see rates.
 
 Keep the black window open while you work. Closing it stops the app.
 

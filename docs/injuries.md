@@ -55,6 +55,6 @@ This page is a working list, not the official form. Copy the totals to Form 300A
 
 ## What to leave out
 
-The log needs a name, a job, a place and a short description. Leave out any other medical details. [Anyone who can use the computer can read them](security.md).
+The log needs a name, a job, a place and a short description. Leave out any other medical details. Until you [lock the injury log](security.md#lock-the-injury-log), anyone who can use the computer can read it.
 
 **Next:** [user guide](user-guide.md) or [how it works](how-it-works.md).

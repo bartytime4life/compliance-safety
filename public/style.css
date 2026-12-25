@@ -76,6 +76,7 @@ nav button{white-space:nowrap;flex-shrink:0}
 #notices button{text-align:left;font-size:14px;border-left:4px solid #c98a1b}
 #notices button.late{border-left-color:#b3342b}
 .pad{padding:6px 22px 20px}
+.pad .primary{margin-top:6px}
 .tools .inline{display:flex;align-items:center;margin-right:auto}
 .scroll{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:14px}
@@ -98,6 +99,13 @@ fieldset{border:1px solid var(--line);border-radius:8px;display:grid;grid-templa
 legend{font-weight:600;font-size:14px}
 .tick{display:flex;align-items:center;font-weight:400;padding:4px 0}
 .tick input{width:auto}
+.check{grid-template-columns:150px 1fr;gap:8px}
+.check>button{grid-column:1/-1;justify-self:start}
+.results{grid-template-columns:110px 1fr}
+.ok{color:#007663;background:#def6ec}
+.problem{color:#b3342b;background:#ffebe9}
+em.na{color:#53667a;background:#ecf0f5}
+form.person{display:flex;align-items:center;justify-content:space-between;margin:0;padding:8px 0;border-top:1px solid var(--line)}
 #panel>button{margin:0 4px 8px 0}
 @media(max-width:1180px){
 nav{margin-left:0}
